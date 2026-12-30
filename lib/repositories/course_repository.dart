@@ -1,13 +1,17 @@
 import '../models/course.dart';
-import '../services/course_api_service.dart';
+import '../services/course_data_source.dart';
 
 class CourseRepository {
-  final CourseApiService service;
-  CourseRepository(this.service);
+  CourseRepository(this.dataSource);
 
-  Future<List<Course>> getCourses() => service.fetchCourses();
-  Future<Course> createCourse(Course course) => service.createCourse(course);
+  final CourseDataSource dataSource;
+
+  Future<List<Course>> getCourses() => dataSource.getCourses();
+
+  Future<Course> createCourse(Course course) => dataSource.createCourse(course);
+
   Future<void> updateCourse(int id, Course course) =>
-      service.updateCourse(id, course);
-  Future<void> deleteCourse(int id) => service.deleteCourse(id);
+      dataSource.updateCourse(id, course);
+
+  Future<void> deleteCourse(int id) => dataSource.deleteCourse(id);
 }
