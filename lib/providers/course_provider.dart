@@ -38,6 +38,7 @@ class CourseProvider extends ChangeNotifier {
     try {
       courses = await repository.getCourses();
     } catch (e) {
+      debugPrint('LOAD ERROR: $e');
       error = _parseError(e);
     } finally {
       isLoading = false;
