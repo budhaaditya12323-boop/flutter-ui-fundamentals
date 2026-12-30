@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/course.dart';
 import '../screen/edit_course_screen.dart';
+import '../providers/course_provider.dart';
+
+import 'package:provider/provider.dart';
 
 class CourseDetailPage extends StatefulWidget {
   final Course course;
@@ -128,7 +131,6 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               ),
             ),
             const SizedBox(height: 12),
-
             // ─── TOMBOL KEMBALI + KIRIM HASIL ───
             SizedBox(
               width: double.infinity,
@@ -142,24 +144,75 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
             ListTile(
               title: Text(course.title),
-              subtitle: Text(
-                '${course.code} • ${course.credits} SKS • ${course.status}',
-              ),
-              trailing: IconButton(
-                icon: const Icon(Icons.edit),
-                tooltip: 'Edit',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => EditCourseScreen(course: course),
+              subtitle: Text('${course.code} • ${course.credits} SKS'),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit),
+                    tooltip: 'Edit',
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => EditCourseScreen(course: course),
+                      ),
                     ),
-                  );
-                },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    tooltip: 'Hapus',
+                    onPressed: () => _confirmDelete(context, course),
+                  ),
+                ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+Future<void> _confirmDelete(BuildContext context, Course course) async {
+  final provider = context.read<CourseProvider>();
+
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Hapus Course?'),
+      content: Text('Course "${course.title}" akan dihapus permanen.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          style: FilledButton.styleFrom(backgroundColor: Colors.red),
+          child: const Text('Hapus'),
+        ),
+      ],
+    ),
+  );
+
+  // Tugas 50: cek mounted setelah await dialog
+  if (!context.mounted) return;
+  if (confirmed != true) return;
+
+  final success = await provider.deleteCourse(course.id!);
+
+  // Tugas 50: cek mounted setelah await DELETE
+  if (!context.mounted) return;
+
+  // Tugas 49: SnackBar hasil
+  if (success) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Course berhasil dihapus')));
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(provider.error ?? 'Gagal menghapus course'),
+        backgroundColor: Colors.red,
       ),
     );
   }

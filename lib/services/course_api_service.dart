@@ -45,4 +45,12 @@ class CourseApiService {
       throw Exception('HTTP ${response.statusCode}: gagal memperbarui course');
     }
   }
+
+  Future<void> deleteCourse(int id) async {
+    final response = await http.delete(Uri.parse('$_apiUrl/$id'));
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('HTTP ${response.statusCode}: gagal menghapus course');
+    }
+  }
 }

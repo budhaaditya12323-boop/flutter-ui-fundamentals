@@ -107,4 +107,34 @@ class CourseProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<bool> deleteCourse(int id) async {
+    if (isSaving) return false; // guard submit ganda
+
+    isSaving = true;
+    notifyListeners();
+
+    try {
+      // Cari course dulu untuk tahu code-nya (kunci favorites)
+      final target = courses.firstWhere(
+        (c) => c.id == id,
+        orElse: () => throw StateError('Course tidak ditemukan'),
+      );
+
+      await repository.deleteCourse(id);
+
+      // Tugas 51: hapus dari favorites jika ada
+      _favorites.remove(target.code);
+
+      // Tugas 49: refresh list (ganti isi, bukan remove manual)
+      await loadCourses();
+      return true;
+    } catch (e) {
+      error = _parseError(e);
+      return false;
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
+  }
 }
