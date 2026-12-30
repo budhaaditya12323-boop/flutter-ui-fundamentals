@@ -88,4 +88,23 @@ class CourseProvider extends ChangeNotifier {
     }
     return 'Terjadi kesalahan saat memuat data. Silakan coba lagi.';
   }
+
+  Future<bool> updateCourse(int id, Course course) async {
+    if (isSaving) return false; // guard submit ganda (tugas 44)
+
+    isSaving = true;
+    notifyListeners();
+
+    try {
+      await repository.updateCourse(id, course);
+      await loadCourses(); // refresh list (tugas 45)
+      return true;
+    } catch (e) {
+      error = _parseError(e);
+      return false;
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
+  }
 }

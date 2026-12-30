@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import '../models/course.dart';
 
+import '../models/course.dart';
+import '../screen/edit_course_screen.dart';
 
 class CourseDetailPage extends StatefulWidget {
   final Course course;
   final String nama;
   final String nim;
-  final bool isFavorite;   // ← terima state awal
+  final bool isFavorite; // ← terima state awal
 
   const CourseDetailPage({
     super.key,
@@ -26,7 +27,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   @override
   void initState() {
     super.initState();
-    _isFavorite = widget.isFavorite;   // ← init dari state awal
+    _isFavorite = widget.isFavorite; // ← init dari state awal
   }
 
   @override
@@ -36,10 +37,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     final nim = widget.nim;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(course.title),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(course.title), centerTitle: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -56,9 +54,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(nama,
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.bold)),
+                        Text(
+                          nama,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         Text(nim, style: const TextStyle(fontSize: 14)),
                       ],
                     ),
@@ -78,19 +80,25 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     Text(
                       course.title,
                       style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold),
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text('Code: ${course.code}'),
                     Text('Credits: ${course.credits} SKS'),
-                    Icon(Icons.check_circle_rounded, size: 40, color: course.status == 'planned' ? const Color(0xFF9E9E9E) : course.status == 'done' ? Colors.green : Colors.orange),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 40,
+                      color: course.status == 'planned'
+                          ? const Color(0xFF9E9E9E)
+                          : course.status == 'done'
+                          ? Colors.green
+                          : Colors.orange,
+                    ),
                     Text('Status: ${course.status}'),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const SizedBox(width: 8),
-                      ],
-                    ),
+                    Row(children: [const SizedBox(width: 8)]),
                   ],
                 ),
               ),
@@ -103,7 +111,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               child: ElevatedButton.icon(
                 onPressed: () {
                   setState(() {
-                    _isFavorite = !_isFavorite;   // ← TOGGLE
+                    _isFavorite = !_isFavorite; // ← TOGGLE
                   });
                 },
                 icon: Icon(
@@ -126,9 +134,28 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: () {
-                  Navigator.pop(context, _isFavorite);   // ← KIRIM state
+                  Navigator.pop(context, _isFavorite); // ← KIRIM state
                 },
                 child: const Text('Kembali'),
+              ),
+            ),
+
+            ListTile(
+              title: Text(course.title),
+              subtitle: Text(
+                '${course.code} • ${course.credits} SKS • ${course.status}',
+              ),
+              trailing: IconButton(
+                icon: const Icon(Icons.edit),
+                tooltip: 'Edit',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EditCourseScreen(course: course),
+                    ),
+                  );
+                },
               ),
             ),
           ],

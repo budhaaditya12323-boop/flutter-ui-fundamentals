@@ -33,4 +33,16 @@ class CourseApiService {
 
     throw Exception('HTTP ${response.statusCode}: gagal membuat course');
   }
+
+  Future<void> updateCourse(int id, Course course) async {
+    final response = await http.put(
+      Uri.parse('$_apiUrl/$id'), // ← endpoint sama + /{id}
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(course.toJson()),
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('HTTP ${response.statusCode}: gagal memperbarui course');
+    }
+  }
 }
