@@ -34,7 +34,9 @@ class CourseSupabaseService implements CourseDataSource {
     await _supabase.from('courses').update(course.toJson()).eq('id', id);
   }
 
-  // Sementara, diisi di Tahap 15:
+  // ===== Tahap 15: DELETE =====
   @override
-  Future<void> deleteCourse(int id) => throw UnimplementedError();
+  Future<void> deleteCourse(int id) async {
+    await _supabase.from('courses').delete().eq('id', id);
+  }
 }
