@@ -11,9 +11,10 @@ class CourseProvider extends ChangeNotifier {
   // ===== State fields =====
   List<Course> courses = [];
   bool isLoading = false;
+  bool isSaving = false; // ← TAHAP 6 (tugas 37)
   String? error;
 
-  // ===== Derived state (memudahkan UI) =====
+  // ===== Derived state =====
   bool get isEmpty => !isLoading && error == null && courses.isEmpty;
   bool get hasError => error != null;
 
@@ -33,7 +34,6 @@ class CourseProvider extends ChangeNotifier {
 
   // ===== Load courses =====
   Future<void> loadCourses() async {
-    // Cegah double request jika sedang loading
     if (isLoading) return;
 
     isLoading = true;
@@ -43,7 +43,6 @@ class CourseProvider extends ChangeNotifier {
     try {
       courses = await repository.getCourses();
     } catch (e) {
-      // Simpan pesan error yang ramah (bukan stack trace mentah)
       error = _parseError(e);
     } finally {
       isLoading = false;
@@ -51,15 +50,41 @@ class CourseProvider extends ChangeNotifier {
     }
   }
 
+  // ===== TAHAP 6: Create course (POST) =====
+  Future<bool> createCourse(Course course) async {
+    if (isSaving) return false; // cegah submit ganda
+
+    isSaving = true;
+    notifyListeners();
+
+    try {
+      await repository.createCourse(course);
+      // Refresh list setelah berhasil (ganti isi, bukan menambah manual)
+      await loadCourses();
+      return true;
+    } catch (e) {
+      error = _parseError(e);
+      return false;
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
+  }
+
   // Helper: ubah exception menjadi pesan yang layak ditampilkan
   String _parseError(Object e) {
     final msg = e.toString();
-    // Contoh: "Exception: SocketException: Failed host lookup..."
     if (msg.contains('SocketException') || msg.contains('Failed host lookup')) {
       return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
     }
     if (msg.contains('TimeoutException')) {
       return 'Koneksi ke server terlalu lama. Silakan coba lagi.';
+    }
+    if (msg.contains('HTTP 404')) {
+      return 'Endpoint tidak ditemukan (404). Periksa URL API.';
+    }
+    if (msg.contains('HTTP 500')) {
+      return 'Server sedang bermasalah (500). Coba beberapa saat lagi.';
     }
     return 'Terjadi kesalahan saat memuat data. Silakan coba lagi.';
   }

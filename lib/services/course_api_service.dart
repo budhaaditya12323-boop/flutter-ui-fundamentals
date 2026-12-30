@@ -19,4 +19,18 @@ class CourseApiService {
       throw Exception('HTTP ${response.statusCode}: gagal memuat course');
     }
   }
+
+  Future<Course> createCourse(Course course) async {
+    final response = await http.post(
+      Uri.parse(_apiUrl),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(course.toJson()),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return Course.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    }
+
+    throw Exception('HTTP ${response.statusCode}: gagal membuat course');
+  }
 }

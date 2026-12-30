@@ -6,7 +6,7 @@ class CourseRepository {
 
   CourseRepository(this.service);
 
-  Future<List<Course>> getCourses() {
-    return service.fetchCourses();
-  }
+  Future<List<Course>> getCourses() => service.fetchCourses();
+
+  Future<Course> createCourse(Course course) => service.createCourse(course);
 }

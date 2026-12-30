@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/course_provider.dart';
 import '../../widgets/course_grid.dart';
-
+import '../create_course_screen.dart';
 import '../../widgets/error_view.dart';
 
 class CoursesTab extends StatelessWidget {
@@ -37,6 +37,18 @@ class CoursesTab extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Course Explorer - Courses'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: 'Tambah Course',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CreateCourseScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
