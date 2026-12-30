@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart'; 
+import 'package:provider/provider.dart';
+
 // import '../services/course_service.dart';
 // import '../repositories/course_repository.dart';
-import '../providers/course_provider.dart'; 
+import '../providers/course_provider.dart';
 import '../models/course.dart';
-import 'main_shell.dart'; 
-
+import 'main_shell.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -34,38 +34,12 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-       body: Consumer<CourseProvider>(
+      body: Consumer<CourseProvider>(
         builder: (context, provider, child) {
-        
           if (provider.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
-
-          if (provider.error != null) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text('Gagal memuat data:\n${provider.error}'),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () {
-                      context.read<CourseProvider>().loadCourses();
-                    },
-                    child: const Text('Coba Lagi'),
-                  ),
-                ],
-              ),
-            );
-          }
-          return MainShell(
-            nama: widget.nama,
-            nim: widget.nim,
-          );
+          return MainShell(nama: widget.nama, nim: widget.nim);
         },
       ),
     );
