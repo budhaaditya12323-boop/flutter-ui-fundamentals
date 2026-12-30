@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/course.dart';
 import '../repositories/course_repository.dart';
 
@@ -10,7 +11,7 @@ class CourseProvider extends ChangeNotifier {
   List<Course> courses = [];
   bool isLoading = false;
   String? error;
-  
+
   final Set<String> _favorites = {};
   Set<String> get favorites => _favorites;
   bool isFavorite(String code) => _favorites.contains(code);
@@ -27,7 +28,7 @@ class CourseProvider extends ChangeNotifier {
   Future<void> loadCourses() async {
     isLoading = true;
     error = null;
-    notifyListeners(); 
+    notifyListeners();
 
     try {
       courses = await repository.getCourses();
@@ -35,7 +36,7 @@ class CourseProvider extends ChangeNotifier {
       error = e.toString();
     } finally {
       isLoading = false;
-      notifyListeners(); 
+      notifyListeners();
     }
   }
 }
