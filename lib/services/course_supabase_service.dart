@@ -16,10 +16,19 @@ class CourseSupabaseService implements CourseDataSource {
         .toList();
   }
 
-  // Sementara, agar kelas tetap dapat dikompilasi (diisi di Tahap 13–15):
+  // ===== Tahap 13: INSERT =====
   @override
-  Future<Course> createCourse(Course course) => throw UnimplementedError();
+  Future<Course> createCourse(Course course) async {
+    final row = await _supabase
+        .from('courses')
+        .insert(course.toJson())
+        .select()
+        .single();
 
+    return Course.fromJson(row);
+  }
+
+  // Sementara, diisi di Tahap 14–15:
   @override
   Future<void> updateCourse(int id, Course course) =>
       throw UnimplementedError();
